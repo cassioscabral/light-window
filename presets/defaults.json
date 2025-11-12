@@ -1,0 +1,50 @@
+{
+  "daylight": {
+    "name": "Daylight",
+    "description": "Bright, natural daylight settings",
+    "filters": {
+      "brightness": 110,
+      "contrast": 105,
+      "warmth": 6500,
+      "saturation": 110,
+      "vignette": 0,
+      "blur": 0
+    }
+  },
+  "office": {
+    "name": "Office",
+    "description": "Balanced office lighting with slight warmth",
+    "filters": {
+      "brightness": 120,
+      "contrast": 110,
+      "warmth": 5500,
+      "saturation": 105,
+      "vignette": 10,
+      "blur": 0
+    }
+  },
+  "evening": {
+    "name": "Evening",
+    "description": "Warm, cozy evening lighting",
+    "filters": {
+      "brightness": 130,
+      "contrast": 100,
+      "warmth": 3500,
+      "saturation": 100,
+      "vignette": 20,
+      "blur": 0
+    }
+  },
+  "lowlight": {
+    "name": "Low-Light",
+    "description": "Enhanced brightness for dark environments",
+    "filters": {
+      "brightness": 150,
+      "contrast": 120,
+      "warmth": 4000,
+      "saturation": 95,
+      "vignette": 25,
+      "blur": 0
+    }
+  }
+}
