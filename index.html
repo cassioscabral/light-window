@@ -7,125 +7,100 @@
   <link rel="stylesheet" href="/styles/main.css">
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header -->
-    <header class="header">
-      <h1>💡 Side-Monitor Ring-Light</h1>
-      <p class="subtitle">Software-driven lighting for video calls</p>
-      <div id="fps-counter" class="fps-counter">0 FPS</div>
-    </header>
+  <!-- Light Surface - The actual ring light -->
+  <div id="light-surface" class="light-surface"></div>
 
-    <!-- Main Content -->
-    <main class="main-content">
-      <!-- Preview Section -->
-      <section class="preview-section">
-        <div class="preview-container">
-          <video id="video-source" autoplay playsinline muted style="display: none;"></video>
-          <canvas id="preview-canvas"></canvas>
+  <!-- Camera Preview Window -->
+  <div id="camera-preview" class="camera-preview" style="display: none;">
+    <video id="video-source" autoplay playsinline muted></video>
+  </div>
 
-          <div id="loading" class="loading" style="display: none;">
-            <div class="spinner"></div>
-            <p>Accessing camera...</p>
-          </div>
+  <!-- Controls Panel -->
+  <div id="controls-panel" class="controls-panel">
+    <div class="controls-header">
+      <h2>💡 Ring Light Controls</h2>
+      <button id="toggle-preview-btn" class="toggle-btn" style="display: none;">
+        👁️ <span id="preview-toggle-text">Hide Preview</span>
+      </button>
+    </div>
 
-          <button id="start-button" class="start-button">
-            🎥 Start Camera
-          </button>
+    <!-- Presets -->
+    <div class="presets-section">
+      <h3>Quick Presets</h3>
+      <div class="preset-buttons">
+        <button id="preset-daylight" class="preset-btn">☀️ Daylight (1)</button>
+        <button id="preset-warm" class="preset-btn">🔥 Warm (2)</button>
+        <button id="preset-cool" class="preset-btn">❄️ Cool (3)</button>
+        <button id="preset-soft" class="preset-btn">🌙 Soft (4)</button>
+      </div>
+    </div>
 
-          <div id="error-message" class="error-message" style="display: none;"></div>
-        </div>
-      </section>
+    <!-- Manual Controls -->
+    <div class="sliders-section">
+      <h3>Light Settings</h3>
 
-      <!-- Controls Panel -->
-      <aside id="controls-panel" class="controls-panel" style="display: none;">
-        <h2>Controls</h2>
+      <div class="control-group">
+        <label for="brightness-slider">
+          Brightness
+          <span id="brightness-value" class="value-display">100%</span>
+        </label>
+        <input type="range" id="brightness-slider" min="0" max="100" value="100" step="1">
+      </div>
 
-        <!-- Presets -->
-        <div class="presets-section">
-          <h3>Quick Presets</h3>
-          <div class="preset-buttons">
-            <button id="preset-daylight" class="preset-btn">☀️ Daylight (1)</button>
-            <button id="preset-office" class="preset-btn">🏢 Office (2)</button>
-            <button id="preset-evening" class="preset-btn">🌆 Evening (3)</button>
-            <button id="preset-lowlight" class="preset-btn">🌙 Low-Light (4)</button>
-          </div>
-        </div>
+      <div class="control-group">
+        <label for="warmth-slider">
+          Color Temperature
+          <span id="warmth-value" class="value-display">6500K</span>
+        </label>
+        <input type="range" id="warmth-slider" min="2000" max="9000" value="6500" step="100">
+      </div>
 
-        <!-- Manual Controls -->
-        <div class="sliders-section">
-          <h3>Manual Adjustments</h3>
+      <div class="control-group">
+        <label for="vignette-slider">
+          Focus (Vignette)
+          <span id="vignette-value" class="value-display">0%</span>
+        </label>
+        <input type="range" id="vignette-slider" min="0" max="100" value="0" step="1">
+      </div>
 
-          <div class="control-group">
-            <label for="brightness-slider">
-              Brightness
-              <span id="brightness-value" class="value-display">100</span>
-            </label>
-            <input type="range" id="brightness-slider" min="0" max="200" value="100" step="1">
-          </div>
+      <div class="control-group">
+        <label for="diffusion-slider">
+          Diffusion
+          <span id="diffusion-value" class="value-display">0%</span>
+        </label>
+        <input type="range" id="diffusion-slider" min="0" max="100" value="0" step="1">
+      </div>
+    </div>
 
-          <div class="control-group">
-            <label for="contrast-slider">
-              Contrast
-              <span id="contrast-value" class="value-display">100</span>
-            </label>
-            <input type="range" id="contrast-slider" min="50" max="150" value="100" step="1">
-          </div>
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button id="start-button" class="action-btn primary">
+        🎥 Start Camera Preview
+      </button>
+      <button id="reset-btn" class="action-btn">🔄 Reset (R)</button>
+    </div>
 
-          <div class="control-group">
-            <label for="warmth-slider">
-              Warmth (Color Temperature)
-              <span id="warmth-value" class="value-display">6500K</span>
-            </label>
-            <input type="range" id="warmth-slider" min="2000" max="9000" value="6500" step="100">
-          </div>
+    <!-- Info -->
+    <div class="info-section">
+      <p class="info-text">
+        <strong>How it works:</strong><br>
+        This page turns your screen into a ring light. The camera preview helps you see how the lighting looks on your face.
+      </p>
+      <p class="info-text">
+        <strong>Keyboard shortcuts:</strong><br>
+        1-4: Quick presets | R: Reset | P: Toggle preview
+      </p>
+      <p class="info-text privacy-note">
+        🔒 Camera preview is local only. No data is uploaded.
+      </p>
+    </div>
 
-          <div class="control-group">
-            <label for="saturation-slider">
-              Saturation
-              <span id="saturation-value" class="value-display">100</span>
-            </label>
-            <input type="range" id="saturation-slider" min="0" max="200" value="100" step="1">
-          </div>
+    <div id="loading" class="loading" style="display: none;">
+      <div class="spinner"></div>
+      <p>Accessing camera...</p>
+    </div>
 
-          <div class="control-group">
-            <label for="vignette-slider">
-              Vignette
-              <span id="vignette-value" class="value-display">0</span>
-            </label>
-            <input type="range" id="vignette-slider" min="0" max="100" value="0" step="1">
-          </div>
-
-          <div class="control-group">
-            <label for="blur-slider">
-              Blur
-              <span id="blur-value" class="value-display">0px</span>
-            </label>
-            <input type="range" id="blur-slider" min="0" max="10" value="0" step="1">
-          </div>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="action-buttons">
-          <button id="reset-btn" class="action-btn">🔄 Reset (R)</button>
-        </div>
-
-        <!-- Info -->
-        <div class="info-section">
-          <p class="info-text">
-            <strong>Keyboard shortcuts:</strong><br>
-            1-4: Quick presets | R: Reset
-          </p>
-          <p class="info-text privacy-note">
-            🔒 All processing happens locally in your browser. No data is uploaded.
-          </p>
-        </div>
-      </aside>
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer">
-      <p>Made with curiosity • <a href="https://github.com/cassioscabral/light-window" target="_blank">View on GitHub</a></p>
-    </footer>
+    <div id="error-message" class="error-message" style="display: none;"></div>
   </div>
 
   <script type="module" src="/src/main.js"></script>

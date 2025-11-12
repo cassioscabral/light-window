@@ -1,33 +1,25 @@
-// Default filter values
-export const DEFAULT_FILTERS = {
-  brightness: 100,
-  contrast: 100,
-  warmth: 6500, // Color temperature in Kelvin
-  saturation: 100,
-  vignette: 0,
-  blur: 0,
+// Default light settings
+export const DEFAULT_LIGHT_SETTINGS = {
+  brightness: 100, // 0-100%
+  warmth: 6500, // Color temperature in Kelvin (2000-9000)
+  vignette: 0, // 0-100% (focus effect)
+  diffusion: 0, // 0-100% (soft blur effect)
 };
 
-// Filter ranges
-export const FILTER_RANGES = {
-  brightness: { min: 0, max: 200, step: 1 },
-  contrast: { min: 50, max: 150, step: 1 },
+// Light setting ranges
+export const LIGHT_RANGES = {
+  brightness: { min: 0, max: 100, step: 1 },
   warmth: { min: 2000, max: 9000, step: 100 },
-  saturation: { min: 0, max: 200, step: 1 },
   vignette: { min: 0, max: 100, step: 1 },
-  blur: { min: 0, max: 10, step: 1 },
+  diffusion: { min: 0, max: 100, step: 1 },
 };
 
-// Video constraints
+// Video constraints for camera preview
 export const VIDEO_CONSTRAINTS = {
   video: {
-    width: { ideal: 1280 },
-    height: { ideal: 720 },
+    width: { ideal: 640 },
+    height: { ideal: 480 },
     facingMode: 'user',
   },
   audio: false,
 };
-
-// Canvas settings
-export const TARGET_FPS = 30;
-export const FRAME_INTERVAL = 1000 / TARGET_FPS;

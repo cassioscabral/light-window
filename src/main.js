@@ -1,29 +1,46 @@
 import { Camera } from './camera.js';
-import { Renderer } from './renderer.js';
+import { LightRenderer } from './lightRenderer.js';
 import { Controls } from './controls.js';
 
 class App {
   constructor() {
     this.camera = null;
-    this.renderer = null;
+    this.lightRenderer = null;
     this.controls = null;
-    this.isInitialized = false;
+    this.cameraActive = false;
+    this.previewVisible = true;
   }
 
   async initialize() {
     // Get DOM elements
+    const lightSurface = document.getElementById('light-surface');
     const videoElement = document.getElementById('video-source');
-    const canvas = document.getElementById('preview-canvas');
+    const cameraPreview = document.getElementById('camera-preview');
     const errorElement = document.getElementById('error-message');
     const loadingElement = document.getElementById('loading');
     const startButton = document.getElementById('start-button');
+    const togglePreviewBtn = document.getElementById('toggle-preview-btn');
+
+    // Initialize light renderer immediately
+    this.lightRenderer = new LightRenderer(lightSurface);
+    this.lightRenderer.render();
+
+    // Initialize controls
+    this.controls = new Controls((settings) => {
+      if (this.lightRenderer) {
+        this.lightRenderer.updateSettings(settings);
+      }
+    });
+    this.controls.initialize();
 
     // Initialize camera
     this.camera = new Camera();
 
+    // Start camera button
     startButton.addEventListener('click', async () => {
       loadingElement.style.display = 'block';
       startButton.disabled = true;
+      errorElement.style.display = 'none';
 
       const result = await this.camera.initialize(videoElement);
 
@@ -36,49 +53,36 @@ class App {
         return;
       }
 
-      // Hide start button and error
+      // Camera successfully started
+      this.cameraActive = true;
       startButton.style.display = 'none';
-      errorElement.style.display = 'none';
-
-      // Set canvas size to match video
-      const { videoWidth, videoHeight } = videoElement;
-      canvas.width = videoWidth;
-      canvas.height = videoHeight;
-
-      // Initialize renderer
-      this.renderer = new Renderer(canvas, videoElement);
-
-      // Initialize controls
-      this.controls = new Controls((filters) => {
-        if (this.renderer) {
-          this.renderer.updateFilters(filters);
-        }
-      });
-      this.controls.initialize();
-
-      // Start rendering
-      this.renderer.start();
-
-      // Show main UI
-      document.getElementById('controls-panel').style.display = 'block';
-
-      this.isInitialized = true;
+      cameraPreview.style.display = 'block';
+      togglePreviewBtn.style.display = 'inline-block';
     });
 
-    // Handle window resize
-    window.addEventListener('resize', () => {
-      if (this.isInitialized && videoElement.videoWidth) {
-        const { videoWidth, videoHeight } = videoElement;
-        canvas.width = videoWidth;
-        canvas.height = videoHeight;
+    // Toggle preview visibility
+    togglePreviewBtn.addEventListener('click', () => {
+      this.previewVisible = !this.previewVisible;
+      if (this.previewVisible) {
+        cameraPreview.style.display = 'block';
+        document.getElementById('preview-toggle-text').textContent = 'Hide Preview';
+      } else {
+        cameraPreview.style.display = 'none';
+        document.getElementById('preview-toggle-text').textContent = 'Show Preview';
+      }
+    });
+
+    // Keyboard shortcut for toggling preview
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+
+      if (e.key.toLowerCase() === 'p' && this.cameraActive) {
+        togglePreviewBtn.click();
       }
     });
   }
 
   cleanup() {
-    if (this.renderer) {
-      this.renderer.stop();
-    }
     if (this.camera) {
       this.camera.stop();
     }
