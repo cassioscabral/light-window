@@ -1,0 +1,24 @@
+{
+  "name": "side-monitor-ring-light",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A browser-based ring light for side monitors during video calls",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "vite build && gh-pages -d dist"
+  },
+  "keywords": [
+    "ring-light",
+    "webcam",
+    "video-calls",
+    "lighting"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.0.0",
+    "gh-pages": "^6.1.0"
+  },
+  "dependencies": {}
+}
