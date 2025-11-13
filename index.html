@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Side-Monitor Ring-Light</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles/main.css">
 </head>
 <body>
@@ -24,14 +25,96 @@
       </button>
     </div>
 
+    <!-- Camera Action Section -->
+    <div class="camera-action-section">
+      <button id="start-button" class="action-btn primary">
+        🎥 Start Camera Preview
+      </button>
+      <div id="loading" class="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p>Accessing camera...</p>
+      </div>
+      <div id="error-message" class="error-message" style="display: none;"></div>
+    </div>
+
+    <!-- Auto-Tune and Analysis Section (shown when camera active) -->
+    <div id="analysis-section" class="analysis-section" style="display: none;">
+      <button id="auto-tune-btn" class="action-btn ai-btn" disabled>
+        <span class="ai-btn-icon">🤖</span> Auto-Tune with AI
+      </button>
+
+      <div class="auto-tune-controls">
+        <label class="checkbox-label">
+          <input type="checkbox" id="auto-tune-continuous" />
+          <span>🔄 Keep optimizing automatically</span>
+        </label>
+        <p class="help-text">When enabled, AI will continuously adjust lighting to maintain optimal quality</p>
+      </div>
+
+      <h3>Live Analysis</h3>
+
+      <!-- Brightness Meter -->
+      <div id="brightness-meter" class="brightness-meter-inline">
+        <div class="meter-header">📊 Brightness</div>
+        <div class="brightness-indicator">
+          <span id="brightness-emoji" class="brightness-emoji">🟢</span>
+          <span id="brightness-label" class="brightness-label">Analyzing...</span>
+        </div>
+        <div class="brightness-value" id="brightness-value">--</div>
+        <div class="brightness-message" id="brightness-message">Starting analysis...</div>
+      </div>
+
+      <!-- AI Naturalness Score -->
+      <div id="ai-naturalness-panel" class="ai-naturalness-inline">
+        <div class="meter-header">
+          <span class="ai-icon">🤖</span> AI Naturalness
+        </div>
+        <div class="naturalness-indicator">
+          <span id="naturalness-emoji" class="naturalness-emoji">🌟</span>
+          <span id="naturalness-label" class="naturalness-label">Loading...</span>
+        </div>
+        <div class="naturalness-score">
+          <div class="score-value" id="naturalness-score">--</div>
+          <div class="score-label">Score</div>
+        </div>
+        <div id="ai-recommendations" class="ai-recommendations"></div>
+      </div>
+    </div>
+
     <!-- Presets -->
     <div class="presets-section">
       <h3>Quick Presets</h3>
       <div class="preset-buttons">
-        <button id="preset-daylight" class="preset-btn">☀️ Daylight (1)</button>
-        <button id="preset-warm" class="preset-btn">🔥 Warm (2)</button>
-        <button id="preset-cool" class="preset-btn">❄️ Cool (3)</button>
-        <button id="preset-soft" class="preset-btn">🌙 Soft (4)</button>
+        <button id="preset-daylight" class="preset-btn">☀️ Daylight</button>
+        <button id="preset-warm" class="preset-btn">🔥 Warm</button>
+        <button id="preset-cool" class="preset-btn">❄️ Cool</button>
+        <button id="preset-soft" class="preset-btn">🌙 Soft</button>
+      </div>
+    </div>
+
+    <!-- My Ideal Tones -->
+    <div id="custom-presets-section" class="custom-presets-section" style="display: none;">
+      <h3>My Ideal Tones</h3>
+
+      <!-- Tone Creator -->
+      <div class="tone-creator">
+        <input type="text" class="tone-name-input" id="new-tone-name" placeholder="Name your ideal look..." maxlength="30" />
+        <button id="capture-tone-btn" class="action-btn capture-tone-main" disabled>
+          📸 Capture Current Look
+        </button>
+        <p class="help-text">AI will learn and maintain this lighting for you</p>
+      </div>
+
+      <!-- Saved Tones List -->
+      <div class="saved-tones-header" id="saved-tones-header" style="display: none;">
+        <button class="collapsible-toggle" id="toggle-saved-tones">
+          <span class="toggle-icon">▼</span>
+          <span class="toggle-text">Saved Tones (<span id="tone-count">0</span>)</span>
+        </button>
+      </div>
+
+      <div class="saved-tones-list" id="saved-tones-list" style="display: none;">
+        <!-- Tones will be dynamically added here -->
       </div>
     </div>
 
@@ -42,7 +125,7 @@
       <div class="control-group">
         <label for="brightness-slider">
           Brightness
-          <span id="brightness-value" class="value-display">100%</span>
+          <span id="brightness-slider-value" class="value-display">100%</span>
         </label>
         <input type="range" id="brightness-slider" min="0" max="100" value="100" step="1">
       </div>
@@ -74,10 +157,7 @@
 
     <!-- Action Buttons -->
     <div class="action-buttons">
-      <button id="start-button" class="action-btn primary">
-        🎥 Start Camera Preview
-      </button>
-      <button id="reset-btn" class="action-btn">🔄 Reset (R)</button>
+      <button id="reset-btn" class="action-btn">🔄 Reset</button>
     </div>
 
     <!-- Info -->
@@ -86,21 +166,61 @@
         <strong>How it works:</strong><br>
         This page turns your screen into a ring light. The camera preview helps you see how the lighting looks on your face.
       </p>
-      <p class="info-text">
-        <strong>Keyboard shortcuts:</strong><br>
-        1-4: Quick presets | R: Reset | P: Toggle preview
-      </p>
       <p class="info-text privacy-note">
         🔒 Camera preview is local only. No data is uploaded.
       </p>
     </div>
 
-    <div id="loading" class="loading" style="display: none;">
-      <div class="spinner"></div>
-      <p>Accessing camera...</p>
+    <!-- Credits & Donation -->
+    <div class="credits-section">
+      <div class="credits-author">
+        Created by <strong>Cassio Scabral</strong>
+      </div>
+      <div class="credits-links">
+        <a href="https://github.com/cassioscabral" target="_blank" rel="noopener noreferrer" class="credit-link">
+          GitHub
+        </a>
+        <a href="https://www.linkedin.com/in/cassioscabral" target="_blank" rel="noopener noreferrer" class="credit-link">
+          LinkedIn
+        </a>
+      </div>
+      <div class="credits-donate">
+        <strong>Support this project:</strong>
+        <div class="donate-links">
+          <a href="https://ko-fi.com/cassioscabral" target="_blank" rel="noopener noreferrer" class="donate-link">
+            💰 Support on Ko-fi
+          </a>
+        </div>
+      </div>
+      <div class="credits-license">
+        MIT License • <a href="https://github.com/cassioscabral/light-window" target="_blank" rel="noopener noreferrer" class="credit-link">View Source</a>
+      </div>
     </div>
+  </div>
 
-    <div id="error-message" class="error-message" style="display: none;"></div>
+  <!-- Tone Details Modal -->
+  <div id="tone-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-tone-name">Tone Details</h3>
+        <button class="modal-close" id="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="tone-preview-large" id="modal-tone-preview">
+          <!-- Screenshot will be shown here -->
+        </div>
+        <div class="tone-settings" id="modal-tone-settings">
+          <!-- Settings details will be shown here -->
+        </div>
+        <div class="tone-info" id="modal-tone-info">
+          <!-- Additional info (date, etc.) -->
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="action-btn primary" id="modal-apply-btn">✨ Apply This Tone</button>
+        <button class="action-btn delete-btn" id="modal-delete-btn">🗑️ Delete</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="/src/main.js"></script>

@@ -12,7 +12,9 @@ export class Controls {
     // Get all slider elements
     Object.keys(DEFAULT_LIGHT_SETTINGS).forEach(settingName => {
       const slider = document.getElementById(`${settingName}-slider`);
-      const valueDisplay = document.getElementById(`${settingName}-value`);
+      // Special handling for brightness which has a different ID in HTML
+      const valueDisplayId = settingName === 'brightness' ? 'brightness-slider-value' : `${settingName}-value`;
+      const valueDisplay = document.getElementById(valueDisplayId);
 
       if (slider) {
         this.sliders[settingName] = slider;
@@ -114,28 +116,6 @@ export class Controls {
       }
     });
 
-    // Keyboard shortcuts
-    document.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT') return; // Ignore if typing in input
-
-      switch (e.key.toLowerCase()) {
-        case '1':
-          this.applyPreset(presets.daylight);
-          break;
-        case '2':
-          this.applyPreset(presets.warm);
-          break;
-        case '3':
-          this.applyPreset(presets.cool);
-          break;
-        case '4':
-          this.applyPreset(presets.soft);
-          break;
-        case 'r':
-          this.resetSettings();
-          break;
-      }
-    });
   }
 
   applyPreset(preset) {

@@ -42,12 +42,20 @@ The application uses a simple ES6 class-based architecture focused on **screen i
   - **Key difference from typical video apps**: Light renderer starts immediately on page load (no "Start" button needed for lighting)
 
 - **lightRenderer.js (LightRenderer)**: Controls the screen's light output
-  - Manipulates the full-screen `light-surface` div using CSS
+  - Manipulates the `light-surface` div using CSS
+  - Supports adjustable window sizes (fullscreen, large 80%, medium 60%, small 40%, compact 30%)
   - Converts color temperature (Kelvin) to RGB using Tanner Helland's algorithm
   - Applies brightness by scaling RGB values
   - Uses CSS radial gradients for vignette effect
   - Uses CSS blur filter for diffusion effect
   - **This is the core of the app** - it makes the screen glow
+
+- **faceAnalyzer.js (FaceAnalyzer)**: Analyzes face brightness for feedback
+  - Uses canvas to process video frames every 500ms
+  - Samples center 40% of frame (typical face location)
+  - Calculates luminance using weighted average (0.299*R + 0.587*G + 0.114*B)
+  - Returns brightness (0-100%) and status (too-dark, optimal, too-bright)
+  - Provides recommendations for optimal lighting (40-70% range)
 
 - **camera.js (Camera)**: Optional camera preview (monitoring tool only)
   - Requests getUserMedia with VIDEO_CONSTRAINTS (640x480 ideal)
@@ -64,22 +72,28 @@ The application uses a simple ES6 class-based architecture focused on **screen i
 - **constants.js**: Configuration
   - DEFAULT_LIGHT_SETTINGS (brightness, warmth, vignette, diffusion)
   - LIGHT_RANGES (min/max/step for each setting)
+  - LIGHT_SIZES (fullscreen, large, medium, small, compact dimensions)
   - VIDEO_CONSTRAINTS (for optional camera preview)
 
 ### Data Flow
 
 1. **On page load**: LightRenderer creates a full-screen white surface
-2. **User adjusts sliders**: Controls → LightRenderer.updateSettings() → CSS changes on light-surface div
-3. **User clicks presets**: Controls applies preset values → LightRenderer updates
-4. **Optional camera preview**: User clicks "Start Camera Preview" → Camera.initialize() → Small video window appears
+2. **User adjusts window size**: Size button click → LightRenderer.updateSize() → CSS width/height changes
+3. **User adjusts sliders**: Controls → LightRenderer.updateSettings() → CSS changes on light-surface div
+4. **User clicks presets**: Controls applies preset values → LightRenderer updates
+5. **Optional camera preview**: User clicks "Start Camera Preview" → Camera.initialize() → Small video window appears
+6. **Face analysis starts**: FaceAnalyzer samples frames → calculates brightness → updates UI with feedback
 
 ### Key Implementation Details
 
 - **Light rendering**: Pure CSS approach using `background`, `background: radial-gradient()`, and `filter: blur()`
+- **Window sizing**: Light surface positioned with `transform: translate(-50%, -50%)` for centering, with smooth CSS transitions
 - **Color temperature**: Kelvin-to-RGB conversion produces warm (orange) to cool (blue) tones
 - **Vignette**: CSS radial gradient from bright center to darker edges
 - **Diffusion**: CSS blur filter for soft lighting effect
-- **No canvas processing**: Unlike the old approach, there's no pixel manipulation - just CSS styling
+- **Face analysis**: Canvas-based sampling every 500ms (not every frame) for performance
+- **Brightness calculation**: Uses luminance formula (weighted RGB average) on center 40% of frame
+- **No canvas for light**: Light rendering is pure CSS; canvas only used for face analysis
 - **Camera is optional**: The app works without camera access; it's purely for user feedback
 
 ## File Structure
@@ -90,6 +104,7 @@ The application uses a simple ES6 class-based architecture focused on **screen i
 ├─ src/
 │  ├─ main.js               # App orchestrator
 │  ├─ lightRenderer.js      # Screen light controller (CSS manipulation)
+│  ├─ faceAnalyzer.js       # Face brightness analysis
 │  ├─ camera.js             # Optional WebRTC camera preview
 │  ├─ controls.js           # UI controls and presets
 │  └─ constants.js          # Configuration
@@ -105,7 +120,7 @@ The application uses a simple ES6 class-based architecture focused on **screen i
 ## Vite Configuration
 
 - **Base path**: `/light-window/` (for GitHub Pages deployment)
-- **Dev server**: Port 3000, auto-opens browser
+- **Dev server**: Port 3005, auto-opens browser
 - **Build output**: `dist/` directory
 
 ## Deployment
@@ -164,10 +179,18 @@ Edit `DEFAULT_LIGHT_SETTINGS` in `src/constants.js`.
 
 ## Testing
 
-Open the page on a side monitor and observe:
-1. Screen illuminates immediately (no camera needed)
-2. Sliders adjust screen brightness/color in real-time
-3. Presets change lighting instantly
-4. Camera preview (if started) shows how you look under current lighting
+Open the page and test:
 
-**Important**: Camera preview is NOT required to test the main functionality. The screen light works independently.
+1. **Light window sizing**: Click size buttons to resize the light surface (Full Screen → Medium → Compact)
+2. **Light controls**: Sliders adjust screen brightness/color in real-time
+3. **Presets**: Buttons change lighting instantly (try Daylight vs Warm vs Soft)
+4. **Camera preview** (optional):
+   - Click "Start Camera Preview"
+   - Brightness meter appears at bottom of preview
+   - Adjust light settings and watch the meter respond
+   - Should show 🟢 "Optimal" when face is properly lit (40-70% brightness)
+
+**Important**:
+- Camera preview is NOT required to test the main functionality. The screen light works independently.
+- Face brightness analysis only activates when camera preview is running
+- Test on different screen sizes to verify responsive behavior

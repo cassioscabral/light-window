@@ -14,6 +14,35 @@ export class Camera {
       this.stream = await navigator.mediaDevices.getUserMedia(VIDEO_CONSTRAINTS);
       this.videoElement.srcObject = this.stream;
 
+      // Log camera capabilities and settings
+      const videoTrack = this.stream.getVideoTracks()[0];
+      if (videoTrack) {
+        const capabilities = videoTrack.getCapabilities ? videoTrack.getCapabilities() : {};
+        const settings = videoTrack.getSettings ? videoTrack.getSettings() : {};
+
+        console.log('📹 Camera Capabilities:', capabilities);
+        console.log('📹 Camera Settings:', settings);
+
+        // Check if manual exposure is supported and working
+        if (capabilities.exposureMode) {
+          console.log('✅ Exposure modes supported:', capabilities.exposureMode);
+          if (settings.exposureMode === 'manual') {
+            console.log('✅ Manual exposure mode is ACTIVE');
+          } else {
+            console.warn('⚠️ Manual exposure requested but camera is using:', settings.exposureMode);
+            console.warn('⚠️ Auto-exposure may interfere with brightness measurements!');
+          }
+        } else {
+          console.warn('⚠️ Camera does not support exposure mode controls');
+          console.warn('⚠️ Auto-exposure WILL interfere with brightness measurements!');
+        }
+
+        // Check white balance
+        if (settings.whiteBalanceMode) {
+          console.log('📸 White balance mode:', settings.whiteBalanceMode);
+        }
+      }
+
       // Wait for video to be ready
       await new Promise((resolve) => {
         this.videoElement.onloadedmetadata = () => {

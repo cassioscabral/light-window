@@ -46,11 +46,25 @@ export class LightRenderer {
       vignette: 0,
       diffusion: 0,
     };
+    this.currentSize = 'fullscreen';
   }
 
   updateSettings(newSettings) {
     this.settings = { ...this.settings, ...newSettings };
     this.render();
+  }
+
+  updateSize(size, sizeConfig) {
+    this.currentSize = size;
+    this.lightSurface.style.width = sizeConfig.width;
+    this.lightSurface.style.height = sizeConfig.height;
+
+    // Add border radius for non-fullscreen sizes
+    if (size === 'fullscreen') {
+      this.lightSurface.style.borderRadius = '0';
+    } else {
+      this.lightSurface.style.borderRadius = '24px';
+    }
   }
 
   render() {
